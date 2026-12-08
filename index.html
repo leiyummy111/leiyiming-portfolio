@@ -120,6 +120,8 @@ section{padding:96px 0 0}
 .p-feature{grid-column:span 6;display:grid;grid-template-columns:1.1fr .9fr;gap:36px;padding:34px}
 .p-half{grid-column:span 3}
 .p-third{grid-column:span 2}
+.p-full{grid-column:span 6}
+.p-full .points{grid-template-columns:repeat(3,1fr);gap:10px 28px}
 .tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .tag{font-size:12px;font-family:var(--mono);color:var(--ink-2);background:var(--bg-2);border:1px solid var(--line);padding:2px 9px;border-radius:999px}
 .tag.live{color:var(--accent-2);border-color:color-mix(in srgb,var(--accent-2) 40%,transparent);background:color-mix(in srgb,var(--accent-2) 9%,transparent)}
@@ -194,6 +196,7 @@ footer{padding:36px 0 48px;font-size:13px;color:var(--ink-3);display:flex;justif
   .hero .wrap{grid-template-columns:1fr;gap:44px}
   .p-feature{grid-template-columns:1fr}
   .p-half,.p-third{grid-column:span 6}
+  .p-full .points{grid-template-columns:1fr}
   .skills{grid-template-columns:1fr 1fr}
   .stats{grid-template-columns:1fr 1fr}
   .stat:nth-child(3){border-left:0}
@@ -356,7 +359,7 @@ footer{padding:36px 0 48px;font-size:13px;color:var(--ink-3);display:flex;justif
         <div class="metric"><b>~1 天 → ~20 分钟</b>标注包准备时间</div>
       </article>
 
-      <article class="card p-half reveal">
+      <article class="card p-full reveal">
         <div class="tag-row"><span class="tag">开源</span><span class="tag">Python</span><span class="tag">LangGraph</span><span class="tag">Docker</span></div>
         <h3>EnterpriseKB-Agent</h3>
         <div class="org">企业知识库问答与流程 Agent · 2026.12 至今</div>
@@ -369,17 +372,6 @@ footer{padding:36px 0 48px;font-size:13px;color:var(--ink-3);display:flex;justif
         <div class="links"><a class="link" href="https://github.com/leiyummy111/enterprise-kb-agent" target="_blank" rel="noopener">GitHub 仓库<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
       </article>
 
-      <article class="card p-half reveal">
-        <div class="tag-row"><span class="tag">开源</span><span class="tag">Claude Code / Codex Skill</span><span class="tag">MCP</span></div>
-        <h3>DevAI-Kit 研发效能工具箱</h3>
-        <div class="org">研发效能 AI 工具箱 · 2026.12 至今</div>
-        <p class="sum">把研发流程里重复的判断工作封装成团队仓库里可直接调用的工具。</p>
-        <ul class="points">
-          <li>需求文档生成测试用例、PR 审查摘要、提交规范检查，封装为 Skill 与 MCP 工具。</li>
-          <li>在开源仓库的真实 PR 上评估建议采纳率。</li>
-        </ul>
-        <div class="links"><a class="link" href="https://github.com/leiyummy111/devai-kit" target="_blank" rel="noopener">GitHub 仓库<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
-      </article>
     </div>
   </div>
 </section>
