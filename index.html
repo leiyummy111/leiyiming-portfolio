@@ -3,649 +3,551 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>雷一鸣 · 履历物语</title>
+<title>雷一鸣 · AI 解决方案架构师</title>
+<meta name="description" content="雷一鸣：AI 解决方案架构师作品集。企业级 RAG / Agent 落地、Agent Harness 与评测、2 年银行核心系统研发。" />
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0d0f12" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111318'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-family='sans-serif' font-size='30' font-weight='700' fill='%23fff'%3E雷%3C/text%3E%3C/svg%3E" />
 <style>
-  @font-face{
-    font-family:'Zpix';
-    src:url('https://cdn.jsdelivr.net/gh/SolidZORO/zpix-pixel-font@3.1.11/website/zpix.woff2') format('woff2');
-    font-display:swap;
-  }
-  :root{
-    --pink:#e85a9c; --purple:#ff9ec7; --blue:#26ddfc; --gold:#fede22;
-    --bar:#ef5297; --bar-border:#c63c6f; --heart-fill:#e70000;
-    --ink:#8b4558; --paper:#fff;
-  }
-  *{box-sizing:border-box;margin:0;padding:0;}
-  html{scroll-behavior:smooth;}
-  body{
-    font-family:'Zpix',monospace;
-    font-smooth:never; -webkit-font-smoothing:none;
-    color:var(--ink); min-height:100vh; overflow-x:hidden; line-height:1.5;
-    background:
-      repeating-linear-gradient(0deg, rgba(255,255,255,0) 0 3px, rgba(0,0,0,.02) 3px 4px),
-      #fff5f5;
-    background-attachment:fixed;
-  }
-  /* CRT 扫描线 */
-  body::after{
-    content:""; position:fixed; inset:0; z-index:9999; pointer-events:none;
-    background:repeating-linear-gradient(0deg, rgba(0,0,0,.05) 0 2px, transparent 2px 4px);
-  }
-  #petals{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;image-rendering:pixelated;}
+:root{
+  --bg:#f6f5f1; --bg-2:#efede7; --card:#ffffff; --ink:#14161a; --ink-2:#4a4f58; --ink-3:#80858e;
+  --line:rgba(20,22,26,.09); --line-2:rgba(20,22,26,.16);
+  --accent:#3b5bfd; --accent-2:#0fa37f; --accent-soft:rgba(59,91,253,.09); --warn:#e8873a;
+  --shadow:0 1px 2px rgba(20,22,26,.04),0 8px 28px -12px rgba(20,22,26,.12);
+  --radius:18px;
+  --sans:"Inter","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+[data-theme="dark"]{
+  --bg:#0d0f12; --bg-2:#13161b; --card:#15181e; --ink:#eceef2; --ink-2:#a9afba; --ink-3:#6f7682;
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.15);
+  --accent:#7d93ff; --accent-2:#34d3a6; --accent-soft:rgba(125,147,255,.12);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px -14px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65;font-size:16px;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;transition:background .3s,color .3s}
+a{color:inherit;text-decoration:none}
+img,svg{display:block}
+::selection{background:var(--accent);color:#fff}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+.mono{font-family:var(--mono)}
 
-  /* ===================== 首页 / 标题画面 ===================== */
-  .title-screen{
-    position:relative; z-index:1;
-    min-height:100vh; display:flex; flex-direction:column;
-    align-items:center; justify-content:center; padding:118px 20px 50px;
-  }
-  .game-title{
-    text-align:center; font-size:clamp(1.6rem,5vw,3rem); color:#fff; letter-spacing:.06em;
-    text-shadow:
-      2px 0 0 #8b4558,-2px 0 0 #8b4558,0 2px 0 #8b4558,0 -2px 0 #8b4558,
-      2px 2px 0 #8b4558,-2px 2px 0 #8b4558,2px -2px 0 #8b4558,-2px -2px 0 #8b4558,
-      5px 5px 0 rgba(232,90,156,.45);
-    animation:pixfloat 1.6s steps(2) infinite;
-  }
-  @keyframes pixfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-  .game-title .heart{color:var(--gold);
-    text-shadow:2px 0 0 #8b4558,-2px 0 0 #8b4558,0 2px 0 #8b4558,0 -2px 0 #8b4558,
-      2px 2px 0 #8b4558,-2px 2px 0 #8b4558;}
-  .subtitle{
-    margin-top:18px; font-size:clamp(.8rem,2vw,.95rem); color:var(--ink);
-    background:#fff; padding:10px 18px;
-    box-shadow:0 0 0 3px #fff,0 0 0 6px var(--pink),4px 4px 0 6px rgba(139,69,88,.35);
-  }
+/* background grid */
+.bg-grid{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 55% at 50% 0%,#000 30%,transparent 75%);
+          mask-image:radial-gradient(ellipse 80% 55% at 50% 0%,#000 30%,transparent 75%);opacity:.7}
 
-  /* 四条路线卡（像素 UI 面板） */
-  .route-grid{
-    margin-top:46px; width:100%; max-width:1000px;
-    display:grid; gap:26px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
-  }
-  .route-card{
-    position:relative; cursor:pointer; text-align:center; color:var(--ink);
-    background:#fff;
-    box-shadow:0 0 0 4px #fff,0 0 0 8px var(--c),6px 6px 0 8px rgba(139,69,88,.3);
-    border-radius:0; padding:24px 16px 22px; overflow:visible;
-    transition:transform .12s steps(2), box-shadow .12s;
-  }
-  .route-card:hover{transform:translate(-4px,-4px);
-    box-shadow:0 0 0 4px #fff,0 0 0 8px var(--c),10px 10px 0 8px rgba(139,69,88,.4);}
-  .route-card::before{content:"";position:absolute;inset:6px;border:2px dashed rgba(139,69,88,.18);pointer-events:none;}
-  .avatar{
-    width:72px;height:72px;margin:0 auto 12px;
-    display:flex;align-items:center;justify-content:center;
-    background:var(--c); color:#fff;
-    box-shadow:0 0 0 4px #fff,4px 4px 0 4px rgba(139,69,88,.35);
-    animation:bob 2.4s steps(2) infinite;
-  }
-  .avatar svg{width:40px;height:40px;fill:#fff;image-rendering:pixelated;}
-  .route-card h2{font-size:1.15rem;margin-top:4px;}
-  .route-card .en{font-size:.7rem;letter-spacing:.16em;opacity:.6;margin-top:4px;}
-  .route-card .enter{margin-top:12px;font-size:.78rem;color:var(--c);}
-  .bar{margin-top:10px;height:8px;background:rgba(139,69,88,.18);overflow:hidden;box-shadow:inset 0 0 0 2px rgba(139,69,88,.2);}
-  .bar > i{display:block;height:100%;width:0;background:var(--c);box-shadow:0 0 0 2px var(--c);transition:width .8s steps(8);}
-  .route-card:hover .bar > i{width:100%;}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+/* nav */
+.nav{position:sticky;top:0;z-index:50;backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);
+  background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.scrolled{border-bottom-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:.01em}
+.brand .logo{width:30px;height:30px;border-radius:9px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:15px;font-weight:700}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-links a{font-size:14px;color:var(--ink-2);padding:7px 12px;border-radius:999px;transition:background .2s,color .2s}
+.nav-links a:hover{color:var(--ink);background:var(--bg-2)}
+.icon-btn{width:36px;height:36px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);
+  display:grid;place-items:center;cursor:pointer;margin-left:8px;transition:.2s}
+.icon-btn:hover{color:var(--ink);border-color:var(--ink-3)}
+.icon-btn svg{width:17px;height:17px}
 
-  .hint{margin-top:42px;font-size:.8rem;opacity:.75;animation:blink 1.4s steps(1) infinite;}
-  @keyframes blink{0%,100%{opacity:.4}50%{opacity:.9}}
+/* hero */
+.hero{padding:88px 0 72px}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);padding:6px 12px 6px 10px;
+  border:1px solid var(--line-2);border-radius:999px;background:var(--card)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent-2) 22%,transparent);animation:pulse 2.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--accent-2) 0%,transparent)}}
+h1{font-size:clamp(40px,6vw,64px);line-height:1.08;letter-spacing:-.02em;font-weight:720;margin:22px 0 18px}
+h1 .grad{background:linear-gradient(100deg,var(--accent) 10%,var(--accent-2) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:var(--ink-2);max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:12px;font-size:15px;font-weight:560;transition:transform .15s,box-shadow .2s,background .2s}
+.btn svg{width:17px;height:17px}
+.btn-primary{background:var(--ink);color:var(--bg)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 22px -8px rgba(0,0,0,.35)}
+.btn-ghost{border:1px solid var(--line-2);background:var(--card)}
+.btn-ghost:hover{border-color:var(--ink-3);transform:translateY(-1px)}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:28px;font-size:14px;color:var(--ink-3)}
+.meta-row span{display:inline-flex;align-items:center;gap:6px}
+.meta-row svg{width:15px;height:15px}
 
-  /* ===================== 电脑对话框顶部标题栏 + 好感度 ===================== */
-  .title-bar{
-    position:fixed; top:0; left:0; right:0; z-index:100;
-    background:var(--bar); color:#fff;
-    display:flex; align-items:center; justify-content:space-between;
-    padding:10px 14px;
-    box-shadow:0 0 0 3px var(--bar),0 0 0 6px var(--bar-border),0 4px 0 4px rgba(198,60,111,.35);
-  }
-  .title-bar .win-title{display:flex;align-items:center;gap:10px;font-size:.95rem;letter-spacing:.04em;text-shadow:2px 0 0 var(--bar-border),-2px 0 0 var(--bar-border),0 2px 0 var(--bar-border),0 -2px 0 var(--bar-border),2px 2px 0 var(--bar-border);}
-  .title-bar .win-icon{width:22px;height:22px;fill:#fff;image-rendering:pixelated;}
-  .title-bar .affection{display:flex;align-items:center;gap:10px;}
-  .title-bar .affection label{font-size:.92rem;opacity:.95;letter-spacing:.04em;}
-  .title-bar .hearts{display:flex;gap:6px;}
-  .title-bar .heart{width:28px;height:auto;display:block;fill:var(--bar-border);image-rendering:pixelated;transition:fill .2s steps(2),transform .2s steps(2);}
-  .title-bar .heart.filled{fill:var(--heart-fill);transform:scale(1.2);}
+/* hero diagram */
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.diagram-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font-size:12px;color:var(--ink-3)}
+.lights{display:flex;gap:6px}.lights i{width:10px;height:10px;border-radius:50%;background:var(--line-2)}
+.diagram-body{padding:18px 18px 8px}
+.diagram svg{width:100%;height:auto}
+.node rect{fill:var(--bg);stroke:var(--line-2);stroke-width:1}
+.node text{fill:var(--ink);font-size:12.5px;font-family:var(--sans);font-weight:560}
+.node .sub{fill:var(--ink-3);font-size:10.5px;font-weight:400;font-family:var(--mono)}
+.node.hl rect{fill:var(--accent-soft);stroke:var(--accent)}
+.node.ok rect{stroke:var(--accent-2)}
+.edge{fill:none;stroke:var(--line-2);stroke-width:1.4}
+.flow{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-dasharray:6 120;animation:flow 3.2s linear infinite}
+.flow.g{stroke:var(--accent-2);animation-delay:1.1s}
+@keyframes flow{to{stroke-dashoffset:-126}}
+.trace{border-top:1px solid var(--line);padding:12px 18px 14px;font-family:var(--mono);font-size:12px;color:var(--ink-2);line-height:1.8;min-height:92px}
+.trace .k{color:var(--accent)}.trace .g{color:var(--accent-2)}.trace .w{color:var(--warn)}
+.trace .c{display:inline-block;width:7px;height:14px;background:var(--ink-2);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
 
-  /* ===================== 路线弹层（像素 RPG 对话框） ===================== */
-  .overlay{
-    position:fixed;inset:0;z-index:20;display:none;
-    align-items:center;justify-content:center;padding:24px;
-    background:rgba(139,69,88,.55);
-  }
-  .overlay.show{display:flex;animation:fade .2s steps(2);}
-  @keyframes fade{from{opacity:0}to{opacity:1}}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow)}
+.stat{padding:24px 26px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat b{display:block;font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.stat b small{font-size:16px;font-weight:600;color:var(--ink-3);margin:0 4px}
+.stat span{font-size:13.5px;color:var(--ink-2)}
 
-  .panel{
-    width:min(860px,100%);max-height:88vh;overflow-y:auto;position:relative;
-    background:rgba(255,255,255,.96);
-    box-shadow:0 0 0 4px #fff,0 0 0 9px var(--c),0 14px 0 9px rgba(139,69,88,.3);
-    border-radius:0;padding:56px 30px 30px;
-    animation:pop .25s steps(3);
-  }
-  @keyframes pop{from{transform:scale(.9)}to{transform:scale(1)}}
+/* sections */
+section{padding:96px 0 0}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:36px}
+.sec-head .idx{font-family:var(--mono);font-size:13px;color:var(--accent);letter-spacing:.06em}
+.sec-head h2{font-size:clamp(28px,3.4vw,38px);letter-spacing:-.015em;font-weight:700;line-height:1.2;margin-top:6px}
+.sec-head p{color:var(--ink-2);max-width:30em;font-size:15px}
 
-  .back{
-    position:absolute;top:14px;left:14px;cursor:pointer;border:none;
-    background:var(--ink);color:#fff;font-family:inherit;font-size:.8rem;padding:8px 14px;
-    box-shadow:3px 3px 0 rgba(139,69,88,.4);transition:.1s;
-  }
-  .back:hover{background:var(--c);box-shadow:3px 3px 0 rgba(139,69,88,.5);}
+/* projects */
+.projects{display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px;position:relative;
+  transition:transform .25s,border-color .25s,box-shadow .25s}
+.card:hover{transform:translateY(-3px);border-color:var(--line-2)}
+.p-feature{grid-column:span 6;display:grid;grid-template-columns:1.1fr .9fr;gap:36px;padding:34px}
+.p-half{grid-column:span 3}
+.p-third{grid-column:span 2}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tag{font-size:12px;font-family:var(--mono);color:var(--ink-2);background:var(--bg-2);border:1px solid var(--line);padding:2px 9px;border-radius:999px}
+.tag.live{color:var(--accent-2);border-color:color-mix(in srgb,var(--accent-2) 40%,transparent);background:color-mix(in srgb,var(--accent-2) 9%,transparent)}
+.tag.live::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+.card h3{font-size:21px;font-weight:680;letter-spacing:-.01em;line-height:1.35}
+.card .org{font-size:13.5px;color:var(--ink-3);margin-top:4px}
+.card p.sum{color:var(--ink-2);font-size:15px;margin-top:12px}
+.points{list-style:none;margin-top:16px;display:grid;gap:10px}
+.points li{position:relative;padding-left:18px;font-size:14.5px;color:var(--ink-2)}
+.points li::before{content:"";position:absolute;left:2px;top:.72em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.75}
+.points b{color:var(--ink);font-weight:620}
+.links{display:flex;flex-wrap:wrap;gap:16px;margin-top:20px}
+.link{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:560;color:var(--accent)}
+.link svg{width:15px;height:15px;transition:transform .2s}
+.link:hover svg{transform:translate(2px,-2px)}
+.metric{display:inline-flex;align-items:baseline;gap:8px;margin-top:16px;padding:10px 14px;border-radius:12px;background:var(--accent-soft);font-size:13.5px;color:var(--ink-2)}
+.metric b{font-size:18px;color:var(--accent);font-weight:700}
 
-  .route-head{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
-  .route-head .ic{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;}
-  .route-head h2{font-size:1.5rem;}
-  .chapter{font-size:.7rem;letter-spacing:.16em;opacity:.6;margin-left:auto;}
+/* arch stack in feature */
+.arch{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:8px;align-self:start}
+.arch .lbl{font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.layer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:11px;background:var(--card);border:1px solid var(--line);font-size:13.5px}
+.layer b{font-weight:600}
+.layer span{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);text-align:right}
+.layer.a{border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:var(--accent-soft)}
+.layer.g{border-color:color-mix(in srgb,var(--accent-2) 45%,transparent)}
+.arch .split{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
-  .block{margin-top:16px;padding:14px 16px;background:rgba(255,255,255,.85);border:2px solid var(--c);}
-  .block h3{font-size:.98rem;margin-bottom:4px;}
-  .block .meta{font-size:.78rem;opacity:.7;margin-bottom:8px;}
-  .block .desc{font-size:.74rem;opacity:.55;margin-bottom:8px;font-style:italic;}
-  .block li strong{color:var(--ink);}
-  .block ul{margin:0;padding-left:20px;}
-  .block li{font-size:.86rem;line-height:1.8;margin-bottom:6px;}
+/* experience timeline */
+.timeline{position:relative;display:grid;gap:14px}
+.job{display:grid;grid-template-columns:220px 1fr;gap:32px;padding:26px 28px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.job .when{font-family:var(--mono);font-size:13px;color:var(--ink-3)}
+.job .co{font-weight:680;font-size:17px;margin-top:6px;line-height:1.4}
+.job .role{font-size:14px;color:var(--ink-2);margin-top:2px}
+.job .theme{font-size:15px;font-weight:600}
+.job .theme small{display:block;font-family:var(--mono);font-weight:400;font-size:12px;color:var(--ink-3);margin-top:2px}
 
-  .work{margin-top:14px;padding:14px 16px;background:rgba(255,255,255,.85);border:2px solid var(--c);}
-  .work h3{font-size:.98rem;}
-  .work .stack{font-size:.74rem;color:var(--c);margin:4px 0 8px;}
-  .work p{font-size:.84rem;line-height:1.7;}
-  .work a{font-size:.8rem;color:var(--ink);opacity:.8;}
-  .work-img{display:block;max-width:220px;height:auto;margin:0 auto 14px;image-rendering:pixelated;filter:drop-shadow(3px 3px 0 rgba(139,69,88,.2));}
-  .work-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 14px;}
-  .work-links a{display:inline-block;padding:7px 14px;font-size:.82rem;font-weight:bold;text-decoration:none;border:2px solid var(--ink);box-shadow:3px 3px 0 rgba(139,69,88,.3);transition:.1s;}
-  .work-links a:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 rgba(139,69,88,.42);}
-  .work-links a.home{background:#26ddfc;color:#06303a;}
-  .work-links a.prod{background:#e85a9c;color:#fff;}
-  .work ul{margin:8px 0 0;padding-left:18px;}
-  .work li{font-size:.82rem;line-height:1.75;margin-bottom:5px;}
-  .work li strong{color:var(--ink);}
+/* skills */
+.skills{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.skill h4{font-size:15px;font-weight:650;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.skill h4 i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.skill h4 i svg{width:16px;height:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink-2)}
 
-  /* 视觉小说对话框（像素乙女 深色底白字） */
-  .vn{
-    margin-top:16px;background:#8b4558;color:#fff;
-    border:3px solid #fff; outline:3px solid var(--c); outline-offset:-3px;
-    padding:18px 18px 20px;position:relative;min-height:80px;
-  }
-  .vn .name{
-    display:inline-block;background:var(--c);color:#fff;
-    font-size:.76rem;padding:4px 12px;margin-bottom:12px;
-    box-shadow:3px 3px 0 rgba(139,69,88,.3);
-  }
-  .vn p{font-size:.9rem;line-height:1.8;white-space:pre-wrap;margin:0;}
-  .vn .cursor{display:inline-block;width:8px;animation:blink .8s steps(1) infinite;}
+/* edu */
+.edu{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.edu-item{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.edu-item:last-child{border-bottom:0}
+.edu-item b{font-weight:640}
+.edu-item span{font-size:14px;color:var(--ink-2)}
+.edu-item .yr{font-family:var(--mono);font-size:13px;color:var(--ink-3);white-space:nowrap}
 
-  /* ===================== 100% 攻略成就弹层 ===================== */
-  .achievement-overlay{
-    position:fixed;inset:0;z-index:200;display:none;
-    align-items:center;justify-content:center;padding:24px;
-    background:rgba(139,69,88,.65);
-  }
-  .achievement-overlay.show{display:flex;animation:fade .25s steps(2);}
-  .achievement-card{
-    width:min(420px,100%);text-align:center;position:relative;
-    background:#fff;
-    box-shadow:0 0 0 4px #fff,0 0 0 9px var(--bar),0 14px 0 9px rgba(198,60,111,.35);
-    padding:36px 28px 30px;
-    animation:pop .25s steps(3);
-  }
-  .achievement-card .kiss-img{height:160px;width:auto;image-rendering:pixelated;margin-bottom:14px;}
-  .achievement-card h2{font-size:1.25rem;color:var(--bar);margin-bottom:10px;}
-  .achievement-card p{font-size:.9rem;line-height:1.8;color:var(--ink);margin-bottom:20px;}
-  .achievement-card .close-btn{border:none;background:var(--ink);color:#fff;font-family:inherit;font-size:.8rem;padding:10px 22px;cursor:pointer;box-shadow:3px 3px 0 rgba(139,69,88,.4);transition:.1s;}
-  .achievement-card .close-btn:hover{background:var(--bar);box-shadow:3px 3px 0 rgba(139,69,88,.5);}
-  .confetti{position:fixed;pointer-events:none;z-index:250;font-size:18px;animation:confetti-fall 1.2s linear forwards;}
-  @keyframes confetti-fall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(120vh) rotate(720deg);opacity:0}}
+/* contact */
+.contact{margin:96px 0 0;padding:56px;border-radius:28px;background:var(--ink);color:var(--bg);position:relative;overflow:hidden}
+.contact::after{content:"";position:absolute;right:-120px;top:-120px;width:380px;height:380px;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 55%,transparent),transparent 70%);opacity:.55}
+.contact h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.015em;line-height:1.2;max-width:16em;position:relative;z-index:1}
+.contact p{color:color-mix(in srgb,var(--bg) 70%,transparent);margin-top:12px;position:relative;z-index:1}
+.contact .cta{position:relative;z-index:1}
+.contact .btn-primary{background:var(--bg);color:var(--ink)}
+.contact .btn-ghost{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 30%,transparent)}
+footer{padding:36px 0 48px;font-size:13px;color:var(--ink-3);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 
-  footer{position:relative;z-index:1;text-align:center;padding:30px;font-size:.76rem;opacity:.6;}
+/* reveal */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
 
-  /* ===================== 会眨眼的像素女孩（JS 控制状态机） ===================== */
-  .pixel-girl{
-    position:fixed; bottom:10px; z-index:10000;
-    cursor:pointer; pointer-events:auto;
-    image-rendering:pixelated;
-    filter:drop-shadow(2px 2px 0 rgba(139,69,88,.25));
-    transition:filter .15s;
-  }
-  .pixel-girl:hover{filter:drop-shadow(2px 2px 0 rgba(139,69,88,.25)) brightness(1.08);}
-  .pixel-girl img{
-    height:120px; width:auto; display:block; image-rendering:pixelated;
-    position:relative; z-index:2;
-  }
-  .pixel-girl.walking img{ animation:girlBob .45s steps(2) infinite; }
-  .girl-shadow{
-    position:absolute; bottom:2px; left:50%; transform:translateX(-50%) scale(1);
-    width:50px; height:8px; background:rgba(139,69,88,.18); border-radius:50%;
-    z-index:1; pointer-events:none;
-    transition:transform .15s;
-  }
-  .pixel-girl.walking .girl-shadow{ animation:girlShadow .45s steps(2) infinite; }
-  @keyframes girlBob{
-    0%,100%{ transform:translateY(0); }
-    50%{ transform:translateY(-6px); }
-  }
-  @keyframes girlShadow{
-    0%,100%{ transform:translateX(-50%) scale(1); opacity:.18; }
-    50%{ transform:translateX(-50%) scale(.78); opacity:.1; }
-  }
-
-  @media(max-width:600px){
-    .panel{padding:50px 18px 24px;}
-    .route-grid{margin-top:28px;}
-  }
+/* responsive */
+@media (max-width:960px){
+  .hero .wrap{grid-template-columns:1fr;gap:44px}
+  .p-feature{grid-template-columns:1fr}
+  .p-half,.p-third{grid-column:span 6}
+  .skills{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat:nth-child(3){border-left:0}
+  .stat:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media (max-width:680px){
+  .wrap{padding:0 20px}
+  .nav-links a:not(.keep){display:none}
+  .hero{padding:56px 0 48px}
+  .job{grid-template-columns:1fr;gap:14px;padding:22px}
+  .edu,.skills{grid-template-columns:1fr}
+  .sec-head{flex-direction:column;align-items:flex-start}
+  .card,.p-feature{padding:22px}
+  .contact{padding:36px 24px}
+  section{padding-top:72px}
+  .stat{padding:18px}
+  .stat b{font-size:22px}
+  .stat b small{font-size:13px;margin:0 2px}
+  .stat span{font-size:12.5px}
+  .layer{flex-direction:column;align-items:flex-start;gap:2px}
+  .layer span{text-align:left}
+  .arch .split{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
+<div class="bg-grid" aria-hidden="true"></div>
 
-<!-- 电脑对话框顶部标题栏 -->
-<header class="title-bar">
-  <div class="win-title">
-    <svg class="win-icon" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="2" width="4" height="4"/><rect x="10" y="2" width="4" height="4"/><rect x="2" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/></svg>
-    <span>雷一鸣 ♥ 履历物语</span>
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a href="#top" class="brand"><span class="logo">雷</span>雷一鸣</a>
+    <div class="nav-links">
+      <a href="#projects">项目</a>
+      <a href="#experience">经历</a>
+      <a href="#skills">能力</a>
+      <a href="#contact" class="keep">联系</a>
+      <button class="icon-btn" id="themeBtn" aria-label="切换深浅色">
+        <svg id="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg id="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
   </div>
-  <div class="affection">
-    <label>好感度</label>
-    <div class="hearts" id="hearts"></div>
+</nav>
+
+<main id="top">
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow"><span class="dot"></span>NTU 应用人工智能硕士 · 2027 届</span>
+      <h1>雷一鸣<br><span class="grad">AI 解决方案架构师</span></h1>
+      <p class="lead">把模糊的业务问题，拆成可执行、可验收的 AI 方案。专注企业级 RAG 与 Agent 落地，背后是 2 年银行核心系统研发打下的工程底子：稳定性、权限、数据一致性与交付流程。</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#projects">查看项目
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost" href="https://github.com/leiyummy111" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>GitHub</a>
+        <a class="btn btn-ghost" href="mailto:YIMING025@e.ntu.edu.sg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>邮件联系</a>
+      </div>
+      <div class="meta-row">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>新加坡 / 中国</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg>RAG · Agent · MCP · 评测</span>
+      </div>
+    </div>
+
+    <!-- animated agent pipeline -->
+    <div class="diagram reveal" aria-label="企业知识库 Agent 链路示意">
+      <div class="diagram-head"><div class="lights"><i></i><i></i><i></i></div><span class="mono">agent request trace · 示意</span><span></span></div>
+      <div class="diagram-body">
+        <svg viewBox="0 0 440 196" role="img">
+          <path class="edge" d="M128 44 H160 M280 44 H312 M372 68 V120 M312 144 H280 M160 144 H128"/>
+          <path class="flow" d="M128 44 H160 M280 44 H312 M372 68 V120"/>
+          <path class="flow g" d="M312 144 H280 M160 144 H128"/>
+          <g class="node"><rect x="8" y="20" width="120" height="48" rx="11"/><text x="22" y="40">用户提问</text><text class="sub" x="22" y="56">role = sales</text></g>
+          <g class="node"><rect x="160" y="20" width="120" height="48" rx="11"/><text x="174" y="40">权限过滤</text><text class="sub" x="174" y="56">ACL by 部门</text></g>
+          <g class="node hl"><rect x="312" y="20" width="120" height="48" rx="11"/><text x="326" y="40">混合检索</text><text class="sub" x="326" y="56">BM25 + 向量</text></g>
+          <g class="node hl"><rect x="312" y="120" width="120" height="48" rx="11"/><text x="326" y="140">重排</text><text class="sub" x="326" y="156">rerank top-3</text></g>
+          <g class="node"><rect x="160" y="120" width="120" height="48" rx="11"/><text x="174" y="140">LLM 生成</text><text class="sub" x="174" y="156">LangGraph</text></g>
+          <g class="node ok"><rect x="8" y="120" width="120" height="48" rx="11"/><text x="22" y="140">带引用回答</text><text class="sub" x="22" y="156">无依据 → 拒答</text></g>
+          <text x="220" y="100" text-anchor="middle" class="mono" style="fill:var(--ink-3);font-size:10.5px">guardrails · tracing · eval regression</text>
+        </svg>
+      </div>
+      <div class="trace" id="trace"></div>
+    </div>
   </div>
 </header>
 
-<canvas id="petals"></canvas>
-
-<!-- ============ 首页：标题 + 四路线可选 ============ -->
-<div class="title-screen">
-  <h1 class="game-title">雷一鸣 <span class="heart">♥</span> 履历物语</h1>
-  <p class="subtitle">～ 选择一条路线，看见真实的我 ～</p>
-
-  <div class="route-grid" id="routeGrid">
-    <div class="route-card" data-key="internship" style="--c:var(--pink)">
-      <div class="avatar"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="2" width="2" height="2"/><rect x="4" y="5" width="2" height="2"/><rect x="7" y="5" width="2" height="2"/><rect x="10" y="5" width="2" height="2"/><rect x="5" y="7" width="6" height="2"/><rect x="4" y="9" width="2" height="2"/><rect x="7" y="9" width="2" height="2"/><rect x="10" y="9" width="2" height="2"/><rect x="7" y="12" width="2" height="2"/></svg></div><h2>实习经历</h2><div class="en">INTERNSHIP</div>
-      <div class="enter">ENTER ▸</div><div class="bar"><i></i></div>
-    </div>
-    <div class="route-card" data-key="education" style="--c:var(--purple)">
-      <div class="avatar"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="5" y="3" width="6" height="2"/><rect x="7" y="2" width="2" height="3"/><rect x="1" y="6" width="14" height="3"/><rect x="3" y="9" width="2" height="5"/><rect x="11" y="9" width="2" height="5"/></svg></div><h2>教育背景</h2><div class="en">EDUCATION</div>
-      <div class="enter">ENTER ▸</div><div class="bar"><i></i></div>
-    </div>
-    <div class="route-card" data-key="work" style="--c:var(--blue)">
-      <div class="avatar"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="5" y="3" width="6" height="2"/><rect x="2" y="5" width="12" height="9"/><rect x="5" y="7" width="6" height="4"/></svg></div><h2>工作经历</h2><div class="en">EXPERIENCE</div>
-      <div class="enter">ENTER ▸</div><div class="bar"><i></i></div>
-    </div>
-    <div class="route-card" data-key="demo" style="--c:var(--gold)">
-      <div class="avatar"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="1" width="2" height="3"/><rect x="3" y="5" width="10" height="2"/><rect x="5" y="7" width="6" height="2"/><rect x="7" y="9" width="2" height="4"/><rect x="2" y="10" width="2" height="2"/><rect x="12" y="10" width="2" height="2"/></svg></div><h2>Demo 作品</h2><div class="en">PROJECTS</div>
-      <div class="enter">ENTER ▸</div><div class="bar"><i></i></div>
-    </div>
-  </div>
-
-  <p class="hint">▸ 点击角色卡，进入她的故事线</p>
-</div>
-
-<!-- ============ 路线弹层 ============ -->
-<div class="overlay" id="overlay">
-  <div class="panel" id="panel">
-    <button class="back" id="backBtn">← 返回选择</button>
-    <div class="route-head">
-      <span class="ic" id="rIcon"></span>
-      <h2 id="rTitle"></h2>
-      <span class="chapter" id="rChapter"></span>
-    </div>
-    <div class="vn">
-      <span class="name" id="vnName"></span>
-      <p id="vnText"></p>
-    </div>
-    <div id="rBody"></div>
+<!-- ================= STATS ================= -->
+<div class="wrap reveal">
+  <div class="stats">
+    <div class="stat"><b>2 <small>年</small></b><span>银行海外核心系统研发</span></div>
+    <div class="stat"><b>300<small>→</small>1200+</b><span>微服务升级后核心接口 TPS</span></div>
+    <div class="stat"><b>1 天<small>→</small>20 分</b><span>MOS 标注包准备（Codex Skill）</span></div>
+    <div class="stat"><b>92<small>→</small>99.7%</b><span>大文件下载成功率（OSS/CDN）</span></div>
   </div>
 </div>
 
-<footer>© 雷一鸣 · 用 ❤ 与花瓣做成 · AI 产品经理作品集</footer>
+<!-- ================= PROJECTS ================= -->
+<section id="projects">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="idx">01 / PROJECTS</div><h2>精选项目</h2></div>
+      <p>从 0 到 1 上线的 Agent 平台、训练排障 Agent，到团队里真正在用的 RAG 与 Skill。</p>
+    </div>
 
-<!-- 100% 攻略成就弹层 -->
-<div class="achievement-overlay" id="achievementOverlay">
-  <div class="achievement-card" id="achievementCard">
-    <img class="kiss-img" id="kissImg" src="girl-kiss.png?v=2" alt="像素女孩飞吻" />
-    <h2>攻略完成！</h2>
-    <p>恭喜你，完成了 100% 攻略履历的成就！<br>你已经了解完整的雷一鸣啦～ ❤</p>
-    <button class="close-btn" id="achievementClose">收下她的飞吻 ❤</button>
+    <div class="projects">
+      <!-- feature -->
+      <article class="card p-feature reveal">
+        <div>
+          <div class="tag-row"><span class="tag live">已上线</span><span class="tag">ASR</span><span class="tag">LLM</span><span class="tag">RAG</span><span class="tag">MCP</span><span class="tag">Agent Harness</span></div>
+          <h3>「奇伴星」K12 AI 学习伙伴与 Agent 平台</h3>
+          <div class="org">TRANSNOTE PTE. LTD.（新加坡）· AI 技术产品实习生 · 2026.01 至今</div>
+          <p class="sum">“录音设备 + 家长小程序 + 云端 AI Agent”的学习闭环，在小型研发团队中从需求定义推进到上线。</p>
+          <ul class="points">
+            <li><b>能力链路：</b>ASR → 内容结构化 → LLM 总结问答 → 知识库检索 → 学生长期档案；为幻觉、内容安全、录音隐私和服务不可用设计降级策略。</li>
+            <li><b>Agent Harness：</b>基于 MCP 统一工具注册与调用，管理上下文窗口与长期记忆，全链路 tracing，权限与内容安全护栏，新工具、新模型可插拔接入。</li>
+            <li><b>评测回归：</b>多轮对话与工具调用用例、按角色的越权访问用例，黄金问答集 + LLM-as-Judge + 人工抽检；Prompt、模型或检索策略变更先跑回归再发布。</li>
+            <li><b>复用落地：</b>用同一套 harness 为团队搭建内部 AI 助手：制度与文档问答、会议纪要待办提取、客服回复草拟，按角色控制文档权限。</li>
+          </ul>
+          <div class="links">
+            <a class="link" href="https://qibanxing.qixgen.com/" target="_blank" rel="noopener">产品页 qibanxing.qixgen.com<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            <a class="link" href="https://qixgen.com/" target="_blank" rel="noopener">官网 qixgen.com（前端由我设计开发）<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          </div>
+        </div>
+        <div class="arch" aria-label="平台架构分层">
+          <div class="lbl">Architecture</div>
+          <div class="layer"><b>终端</b><span>录音设备 · 家长小程序</span></div>
+          <div class="layer"><b>接入与交付</b><span>设备绑定 · 家庭数据隔离<br>OSS STS 直传 · WebSocket</span></div>
+          <div class="layer a"><b>学习 Agent</b><span>笔记检索 · 错题查询<br>练习生成 · 学情日报</span></div>
+          <div class="split">
+            <div class="layer"><b>知识库</b><span>混合检索<br>引用溯源</span></div>
+            <div class="layer"><b>长期记忆</b><span>学生档案<br>注入上下文</span></div>
+          </div>
+          <div class="layer g"><b>Harness</b><span>MCP · tracing · 护栏<br>评测回归</span></div>
+        </div>
+      </article>
+
+      <article class="card p-half reveal">
+        <div class="tag-row"><span class="tag">Agent 设计</span><span class="tag">可观测</span><span class="tag">人机协同</span></div>
+        <h3>TvizAgent 训练排障 Agent</h3>
+        <div class="org">Momenta · 产品经理实习生 · 2026.05 – 06</div>
+        <p class="sum">故障证据分散在日志、GPU、节点、JFS/PFS 存储等 7 个模块，用户要手动复制 IP 跨页查证。</p>
+        <ul class="points">
+          <li><b>诊断链路：</b>“任务 / 资源”双视角，“异常任务 → 异常节点 → GPU / 存储证据”下钻；8 类指标 GPU 热力图看板，输出 PRD 与高保真 Demo。</li>
+          <li><b>Agent 工具：</b>定义 4 类只读诊断工具（日志检索、GPU 节点指标、存储 I/O、任务状态），与研发对齐接口契约和结构化输出 schema。</li>
+          <li><b>安全边界：</b>“推荐问题 → 用户确认 → 带证据的建议”，变更类操作由人决策。</li>
+        </ul>
+      </article>
+
+      <article class="card p-half reveal">
+        <div class="tag-row"><span class="tag">RAG Agent</span><span class="tag">Codex Skill</span><span class="tag">AI 提效</span></div>
+        <h3>TTS 团队知识库 Agent 与 Skill</h3>
+        <div class="org">小米集团 · AI 语音策略产品经理实习生 · 2026.07 – 10</div>
+        <p class="sum">评测规范、历史 Bad Case 和实验记录分散，查找靠翻文档、问人。</p>
+        <ul class="points">
+          <li><b>知识库问答 Agent：</b>文档切分入库，检索召回后生成带出处的回答，无依据时明确拒答。</li>
+          <li><b>MOS 评测 Skill：</b>音频整理、标注任务包生成与结果统计固化为可复用流程。</li>
+          <li><b>舆情分析 Skill：</b>用户反馈自动清洗、分类与汇总，输出问题分布和典型案例。</li>
+        </ul>
+        <div class="metric"><b>~1 天 → ~20 分钟</b>标注包准备时间</div>
+      </article>
+
+      <article class="card p-half reveal">
+        <div class="tag-row"><span class="tag">开源</span><span class="tag">Python</span><span class="tag">LangGraph</span><span class="tag">Docker</span></div>
+        <h3>EnterpriseKB-Agent</h3>
+        <div class="org">企业知识库问答与流程 Agent · 2026.12 至今</div>
+        <p class="sum">面向智慧办公与营销服场景的知识库 Agent，强调可溯源和权限。</p>
+        <ul class="points">
+          <li>PDF / Word / 网页入库，BM25 + 向量混合检索与重排，答案逐句标注引用来源。</li>
+          <li>按部门做文档权限过滤，无依据或越权时拒答；Agent 层接入知识检索、工单查询等工具。</li>
+          <li>自建问答评测集，对比纯向量与混合检索的召回率和答案正确率；Docker Compose 一键部署。</li>
+        </ul>
+        <div class="links"><a class="link" href="https://github.com/leiyummy111/enterprise-kb-agent" target="_blank" rel="noopener">GitHub 仓库<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
+      </article>
+
+      <article class="card p-half reveal">
+        <div class="tag-row"><span class="tag">开源</span><span class="tag">Claude Code / Codex Skill</span><span class="tag">MCP</span></div>
+        <h3>DevAI-Kit 研发效能工具箱</h3>
+        <div class="org">研发效能 AI 工具箱 · 2026.12 至今</div>
+        <p class="sum">把研发流程里重复的判断工作封装成团队仓库里可直接调用的工具。</p>
+        <ul class="points">
+          <li>需求文档生成测试用例、PR 审查摘要、提交规范检查，封装为 Skill 与 MCP 工具。</li>
+          <li>在开源仓库的真实 PR 上评估建议采纳率。</li>
+        </ul>
+        <div class="links"><a class="link" href="https://github.com/leiyummy111/devai-kit" target="_blank" rel="noopener">GitHub 仓库<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
+      </article>
+    </div>
   </div>
-</div>
+</section>
 
-<!-- 会眨眼/走路/眯眼笑的像素女孩 -->
-<div class="pixel-girl" id="pixelGirl">
-  <img id="girlImg" src="girl-stand.png?v=2" alt="像素女孩" />
-  <span class="girl-shadow"></span>
+<!-- ================= EXPERIENCE ================= -->
+<section id="experience">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="idx">02 / EXPERIENCE</div><h2>工作与实习</h2></div>
+      <p>企业核心系统 + AI 产品与 Agent 落地，两条线互相补位。</p>
+    </div>
+    <div class="timeline">
+      <div class="job reveal">
+        <div><div class="when">2026.01 – 至今</div><div class="co">TRANSNOTE PTE. LTD.</div><div class="role">AI 技术产品实习生 · 新加坡</div></div>
+        <div>
+          <div class="theme">K12 AI 学习伙伴与 Agent 平台<small>ASR + LLM + RAG + Agent Harness</small></div>
+          <ul class="points">
+            <li>输出 PRD、P0–P3 路线图与 8 周 MVP 计划并推动上线；建立拍照搜题与学习建议的评测用例和 E2E 脚本。</li>
+            <li>协同研发完成设备绑定与家庭数据隔离、OSS STS 直传、异步任务与 WebSocket 推送。</li>
+            <li>负责官网首页与产品页的前端设计与开发（qixgen.com）；组织团队 Claude Code / Codex Skill 分享并沉淀共享 Skill 库。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="job reveal">
+        <div><div class="when">2026.07 – 2026.10</div><div class="co">小米集团</div><div class="role">AI 语音策略产品经理实习生</div></div>
+        <div>
+          <div class="theme">小爱同学 TTS 评测与团队 AI 提效<small>Codex Skill · RAG Agent</small></div>
+          <ul class="points">
+            <li>参与 TTS 新版本与新音色验收，按自然度、可懂度、发音、韵律、音色五个维度组织样本分层、Bad Case 归类与人工标注。</li>
+            <li>针对“音色喜爱度”总分无法指导优化，提出“总分 + 原因标签 + 场景分层”的可解释评价方案。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="job reveal">
+        <div><div class="when">2026.05 – 2026.06</div><div class="co">Momenta</div><div class="role">产品经理实习生</div></div>
+        <div>
+          <div class="theme">Tviz 训练可观测平台<small>GPU 资源排障与诊断 Agent</small></div>
+          <ul class="points">
+            <li>调研算法研发与训练 SRE 的排障流程，定位跨 7 个模块查证的核心痛点，设计下钻式诊断与 TvizAgent。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="job reveal">
+        <div><div class="when">2023.07 – 2025.06</div><div class="co">交通银行软件开发中心（深圳）</div><div class="role">系统开发分析师 · 海外业务部</div></div>
+        <div>
+          <div class="theme">海外核心业务系统架构升级与云端迁移<small>Spring Cloud · OceanBase · 阿里云 OSS</small></div>
+          <ul class="points">
+            <li><b>架构升级：</b>负责香港个人网银转账及强积金（MPF）模块的业务拆解、接口定义与交付，参与 JSP 单体向 Spring Cloud + Vue3 前后端分离升级，核心接口 TPS 由 300 提升至 1200 以上。</li>
+            <li><b>数据迁移：</b>参与停机割接方案设计与 OceanBase 全量迁移验证，梳理切换步骤、异常处理与回滚机制。</li>
+            <li><b>存储体系：</b>建设海外附件存储体系（OSS、STS、CDN），5 MB 以上大文件下载成功率由 92% 提升至 99.7%。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SKILLS ================= -->
+<section id="skills">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="idx">03 / SKILLS</div><h2>能力栈</h2></div>
+      <p>能和算法、研发、业务三方说同一种语言。</p>
+    </div>
+    <div class="skills">
+      <div class="card skill reveal">
+        <h4><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2 19 19M5 19l2.8-2.8M16.2 7.8 19 5"/></svg></i>大模型应用</h4>
+        <div class="chips"><span class="chip">RAG</span><span class="chip">混合检索</span><span class="chip">重排</span><span class="chip">引用溯源</span><span class="chip">Agent 工具调用</span><span class="chip">LangGraph</span><span class="chip">MCP</span><span class="chip">Prompt 工程</span></div>
+      </div>
+      <div class="card skill reveal">
+        <h4><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></i>评测与质量</h4>
+        <div class="chips"><span class="chip">LLM-as-Judge</span><span class="chip">黄金问答集</span><span class="chip">人工对照</span><span class="chip">回归测试</span><span class="chip">越权用例</span><span class="chip">MOS / Bad Case</span></div>
+      </div>
+      <div class="card skill reveal">
+        <h4><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg></i>工程</h4>
+        <div class="chips"><span class="chip">Java / Spring Cloud</span><span class="chip">Go</span><span class="chip">Python</span><span class="chip">SQL</span><span class="chip">Docker</span><span class="chip">Kubernetes 基础</span><span class="chip">OSS / STS / CDN</span><span class="chip">WebSocket</span><span class="chip">异步任务</span></div>
+      </div>
+      <div class="card skill reveal">
+        <h4><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></i>AI 提效与前端</h4>
+        <div class="chips"><span class="chip">Claude Code</span><span class="chip">Codex Skill</span><span class="chip">Cursor</span><span class="chip">流程自动化</span><span class="chip">Vue3</span><span class="chip">官网前端设计开发</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EDUCATION ================= -->
+<section id="education">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="idx">04 / EDUCATION</div><h2>教育与荣誉</h2></div>
+    </div>
+    <div class="edu">
+      <div class="card reveal">
+        <div class="edu-item"><div><b>南洋理工大学</b><br><span>应用人工智能 硕士</span></div><div class="yr">2025.11 – 2027</div></div>
+        <div class="edu-item"><div><b>西北大学</b><br><span>通信工程 学士</span></div><div class="yr">2019.09 – 2023.06</div></div>
+        <div class="edu-item"><div><b>语言</b><br><span>IELTS 6.5 · CET-6 527</span></div></div>
+      </div>
+      <div class="card reveal">
+        <div class="edu-item"><div><b>论文 · 第一作者</b><br><span>《基于深度学习的人声智能作曲系统的设计与实现》，CCF-C 类期刊</span></div></div>
+        <div class="edu-item"><div><b>全国大学生数学建模竞赛</b><br><span>国家二等奖</span></div><div class="yr">2020</div></div>
+        <div class="edu-item"><div><b>中国大学生计算机设计大赛</b><br><span>西北赛区二等奖</span></div><div class="yr">2022</div></div>
+        <div class="edu-item"><div><b>全国大学生电子设计竞赛</b><br><span>省级三等奖</span></div><div class="yr">2021</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<div class="wrap" id="contact">
+  <div class="contact reveal">
+    <h2>想把 AI 方案真正落地？聊聊吧。</h2>
+    <p>欢迎聊企业 RAG、Agent 平台与 AI 提效相关的机会。</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="mailto:YIMING025@e.ntu.edu.sg">YIMING025@e.ntu.edu.sg</a>
+      <a class="btn btn-ghost" href="https://github.com/leiyummy111" target="_blank" rel="noopener">github.com/leiyummy111</a>
+    </div>
+  </div>
+  <footer><span>© 2026 雷一鸣</span><span>设计与前端开发：雷一鸣 · 纯 HTML / CSS / JS，无框架</span></footer>
 </div>
+</main>
 
 <script>
-/* ===================== 简历数据（路线内容） ===================== */
-const ROUTES = {
-  internship:{
-    title:'实习经历', en:'INTERNSHIP', icon:`<svg width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="#fff"><rect x="7" y="2" width="2" height="2"/><rect x="4" y="5" width="2" height="2"/><rect x="7" y="5" width="2" height="2"/><rect x="10" y="5" width="2" height="2"/><rect x="5" y="7" width="6" height="2"/><rect x="4" y="9" width="2" height="2"/><rect x="7" y="9" width="2" height="2"/><rect x="10" y="9" width="2" height="2"/><rect x="7" y="12" width="2" height="2"/></svg>`, color:'#e85a9c',
-    chapter:'ROUTE 01 · 实习', vnName:'实习路线',
-    vn:'「这是我踏入 AI 产品世界的第一步，请多指教♪」',
-    blocks:[
-      {role:'小米集团', meta:'AI 语音策略产品经理实习生 · 2026-07 ~ 至今', desc:'小爱同学 TTS 评测体系与全双工交互策略 ｜ Speech Evaluation & Full-Duplex Interaction', pts:[
-        {h:'TTS 评测体系与自动化工具链'},
-        {h:'解码与采样策略调优'},
-        {h:'全双工 EOS 判停与时延优化'},
-        {h:'打断接续策略与 LLM Judge'}
-      ]},
-      {role:'Momenta', meta:'产品经理实习生 · 2026-05 ~ 2026-06', desc:'Tviz 训练可观测与资源排障平台 ｜ GPU Observability + Agentic Troubleshooting', pts:[
-        '双视角诊断架构重构：面向算法研发与训练 SRE 用户，将跨模块定位路径缩短约 50%。',
-        'GPU 细粒度可观测看板：设计 GPU 热力图与资源异常监控看板',
-        'TvizAgent 智能排障助手：设计「异常摘要→证据聚合→推荐问题→诊断建议」的 Agent 交互闭环'
-      ]},
-      {role:'TRANSNOTE PTE.LTD.（新加坡）', meta:'AI 技术产品实习生 · 2026-01 ~ 2026-05', desc:'K12 AI 教育硬件与云端 Agent 平台 ｜ ASR + LLM + RAG + Multimodal Interaction', pts:[
-        {h:'负责 K12 课堂记录与课后辅导产品从 0 到 1 的需求定义'},
-        'AI 能力链路设计：规划 ASR → 内容结构化 → LLM 总结与问答 → RAG 检索增强 → 长期记忆 → 个性化学习建议的能力流程',
-        {h:'模型效果与安全策略'},
-        {h:'云端架构与交付协同'},
-        {h:'产品规划与落地'}
-      ]}
-    ]
-  },
-  education:{
-    title:'教育背景', en:'EDUCATION', icon:`<svg width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="#fff"><rect x="5" y="3" width="6" height="2"/><rect x="7" y="2" width="2" height="3"/><rect x="1" y="6" width="14" height="3"/><rect x="3" y="9" width="2" height="5"/><rect x="11" y="9" width="2" height="5"/></svg>`, color:'#ff9ec7',
-    chapter:'ROUTE 02 · 教育', vnName:'教育路线',
-    vn:'「书里书外，我都想成为更好的人 (◍•ᴗ•◍)」',
-    blocks:[
-      {role:'南洋理工大学', meta:'应用人工智能 · 硕士 · 2025-11 ~ 至今', pts:[]},
-      {role:'西北大学', meta:'通信工程 · 学士 · 2019-09 ~ 2023-06', pts:[]},
-      {role:'个人优势', meta:'复合背景 · AI 产品力 · 工程理解', pts:[
-        '2 年金融核心系统研发交付经验，参与小爱同学 TTS 评测、Momenta AI 训练平台与 AI 教育硬件从 0 到 1 落地。',
-        '熟悉 TTS / LLM / RAG / Embedding / LLM Agent / Mem0 / MLOps / 多模态链路，能完成需求拆解、竞品研究、PRD 与交互设计、评测闭环。',
-        '熟悉 Java / Go / SQL 后端开发，能与算法团队协同调优采样策略、设计 few-shot / ICL 评测方案，判断 AI 能力边界与工程成本。'
-      ]},
-      {role:'技能特长', meta:'', pts:[
-        'AI 与模型产品：LLM、RAG、Embedding、LLM Agent、Prompt Engineering、LLM Judge、MOS / Bad Case 评测。',
-        'AI 基建与平台：训练可观测、GPU 指标、任务诊断、日志分析、MLOps。',
-        '云原生与工程：Docker、Kubernetes、Spring Cloud、OSS / STS / CDN、WebSocket、异步任务。',
-        '开发与数据：Java、Go、SQL、Python、E2E 测试、PRD、原型设计。'
-      ]},
-      {role:'荣誉与证书', meta:'', pts:[
-        '英语：IELTS 6.5 · CET-6 527 · CET-4 550。',
-        '2020 全国大学生数学建模竞赛国家二等奖；第十二届会展创意大赛远华杯一等奖。',
-        '第 15 届中国计算机设计大赛西北赛区二等奖；2021 全国大学生电子设计竞赛省级三等奖。',
-        '发表论文：基于深度学习的人声智能作曲系统（第一作者，CCF-C 期刊）。'
-      ]}
-    ]
-  },
-  work:{
-    title:'工作经历', en:'EXPERIENCE', icon:`<svg width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="#fff"><rect x="5" y="3" width="6" height="2"/><rect x="2" y="5" width="12" height="9"/><rect x="5" y="7" width="6" height="4"/></svg>`, color:'#26ddfc',
-    chapter:'ROUTE 03 · 工作', vnName:'工作路线',
-    vn:'「两年打磨，我把系统做稳，也把自己做扎实了。」',
-    blocks:[
-      {role:'交通银行软件开发中心（深圳）', meta:'系统开发分析师 · 海外业务部 · 2023-07 ~ 2025-06', pts:[
-        '海外核心业务系统架构升级与云端迁移（Spring Cloud + OceanBase + OSS）：负责香港个人网银转账及强积金(MPF)模块业务拆解、接口定义与交付。',
-        '推动系统由 JSP 单体向 Spring Cloud + Vue3 前后端分离架构升级，核心接口 TPS 由 300 提升至 1200+。',
-        '参与停机割接方案设计与 OceanBase 全量迁移验证，梳理切换步骤、异常处理与回滚机制，保障海外系统云端稳定运行。',
-        '建设海外附件存储体系（阿里云 OSS / STS / CDN），将 5MB 以上大文件下载成功率由 92% 提升至 99.7%。'
-      ]}
-    ]
-  },
-  demo:{
-    title:'Demo 作品', en:'PROJECTS', icon:`<svg width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="#fff"><rect x="7" y="1" width="2" height="3"/><rect x="3" y="5" width="10" height="2"/><rect x="5" y="7" width="6" height="2"/><rect x="7" y="9" width="2" height="4"/><rect x="2" y="10" width="2" height="2"/><rect x="12" y="10" width="2" height="2"/></svg>`, color:'#fede22',
-    chapter:'ROUTE 04 · 作品', vnName:'作品路线',
-    vn:'「这些都是我亲手搭起来的小世界，要看看吗？(✿◡‿◡)」',
-    works:[
-      {name:'K12 · AI 教育硬件与云端 Agent', stack:'ASR · LLM · RAG · 多模态交互',
-       desc:'课堂随身录 · 回家 AI 辅导 · 家长随时看',
-       link:'https://qibanxing.qixgen.com/',
-       homepage:'https://qixgen.com/',
-       img:'demo-egg-pixel.png?v=2',
-       pts:[
-         '产品定位与闭环：围绕学生、家长、教师三方场景，设计「随身录音蛋＋桌面 AI 台灯＋家长微信小程序＋云端 Agent」四位一体产品闭环，形成「课堂随身录，回家 AI 辅导，家长随时看」的产品定位。',
-         'AI 能力链路：规划 ASR → 内容结构化 → LLM 总结与问答 → RAG 检索增强 → 长期记忆 → 个性化学习建议的完整流程，结合学生档案、错题趋势与历史学习记录生成差异化反馈。',
-         '多模态硬件设计：圆润录音蛋支持离线录音与可爱表情屏；桌面 AI 台灯集成拍照搜题、多模态交互与护眼场景，让 AI 辅导自然融入书桌。',
-         '云端与交付协同：完成设备注册、激活、家庭绑定、数据隔离、OSS STS 直传、异步任务与 WebSocket 实时推送；基于 Kubernetes 容器化部署，八周 MVP 从 0 到 1 落地。'
-       ]}
-    ]
-  }
-};
-
-/* ===================== 弹层交互 ===================== */
-const overlay=document.getElementById('overlay');
-const panel=document.getElementById('panel');
-const rBody=document.getElementById('rBody');
-let typeTimer=null;
-
-function openRoute(key){
-  const r=ROUTES[key]; if(!r) return;
-  panel.style.setProperty('--c',r.color);
-  document.getElementById('rIcon').innerHTML=r.icon;
-  document.getElementById('rTitle').textContent=r.title;
-  document.getElementById('rChapter').textContent=r.chapter;
-  document.getElementById('vnName').textContent=r.vnName;
-
-  // 渲染正文
-  rBody.innerHTML='';
-  if(r.blocks){
-    r.blocks.forEach(b=>{
-      const d=document.createElement('div'); d.className='block';
-      let html=`<h3>${b.role}</h3>`;
-      if(b.meta) html+=`<div class="meta">${b.meta}</div>`;
-      if(b.desc) html+=`<div class="desc">${b.desc}</div>`;
-      if(b.pts&&b.pts.length){ html+='<ul>'+b.pts.map(p=>{
-        if(typeof p==='object'&&p.h) return `<li><strong>${p.h}</strong></li>`;
-        const i=p.indexOf('：');
-        return i>0?`<li><strong>${p.slice(0,i)}</strong>${p.slice(i)}</li>`:`<li>${p}</li>`;
-      }).join('')+'</ul>'; }
-      d.innerHTML=html; rBody.appendChild(d);
-    });
-  }
-  if(r.works){
-    r.works.forEach(w=>{
-      const d=document.createElement('div'); d.className='work';
-      const img=w.img?`<img src="${w.img}" alt="${w.name}" class="work-img" loading="lazy">`:'<div style="height:8px"></div>';
-      const links=(w.homepage||w.link)?`<div class="work-links">${w.homepage?`<a class="home" href="${w.homepage}" target="_blank">🏠 公司主页</a>`:''}${w.link?`<a class="prod" href="${w.link}" target="_blank">▶ 查看产品页面</a>`:''}</div>`:'';
-      let html=`<h3>${w.name}</h3>${img}${links}<div class="stack">${w.stack}</div><p>${w.desc}</p>`;
-      if(w.pts&&w.pts.length){ html+='<ul>'+w.pts.map(p=>{
-        if(typeof p==='object'&&p.h) return `<li><strong>${p.h}</strong></li>`;
-        const i=p.indexOf('：');
-        return i>0?`<li><strong>${p.slice(0,i)}</strong>${p.slice(i)}</li>`:`<li>${p}</li>`;
-      }).join('')+'</ul>'; }
-      d.innerHTML=html;
-      rBody.appendChild(d);
-    });
-  }
-
-  overlay.classList.add('show');
-  document.body.style.overflow='hidden';
-  typewriter(document.getElementById('vnText'), r.vn);
-}
-function closeRoute(){
-  overlay.classList.remove('show');
-  document.body.style.overflow='';
-  if(typeTimer) clearInterval(typeTimer);
-}
-function typewriter(el,text){
-  if(typeTimer) clearInterval(typeTimer);
-  el.textContent='';
-  let i=0;
-  const cur=document.createElement('span'); cur.className='cursor'; cur.textContent='▍';
-  el.appendChild(cur);
-  typeTimer=setInterval(()=>{
-    if(i<text.length){ cur.insertAdjacentText('beforebegin',text[i]); i++; }
-    else { clearInterval(typeTimer); setTimeout(()=>cur.remove(),600); }
-  },42);
-}
-
-document.getElementById('routeGrid').addEventListener('click',e=>{
-  const card=e.target.closest('.route-card'); if(card){ markVisited(card.dataset.key); openRoute(card.dataset.key); }
-});
-document.getElementById('backBtn').addEventListener('click',closeRoute);
-overlay.addEventListener('click',e=>{ if(e.target===overlay) closeRoute(); });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeRoute(); });
-
-/* ===================== 好感度系统 ===================== */
-const ROUTE_ORDER=['internship','education','work','demo'];
-const HEART_MAP=['..##.##..','.#######.','.#######.','..#####..','...###...','....#....'];
-function makePixelHeart(key){
-  let rects='';
-  HEART_MAP.forEach((row,y)=>{
-    row.split('').forEach((c,x)=>{ if(c==='#') rects+=`<rect x="${x}" y="${y}" width="1" height="1"/>`; });
-  });
-  return `<svg class="heart" viewBox="0 0 9 6" data-key="${key}" shape-rendering="crispEdges">${rects}</svg>`;
-}
-document.getElementById('hearts').innerHTML=ROUTE_ORDER.map(makePixelHeart).join('');
-
-let affection=[];
-let achievementShown=false;
-const heartEls=document.querySelectorAll('#hearts .heart');
-
-function updateHearts(){
-  heartEls.forEach((h,i)=>{
-    const filled=affection.includes(ROUTE_ORDER[i]);
-    h.classList.toggle('filled',filled);
-  });
-  if(affection.length===4 && !achievementShown){
-    achievementShown=true;
-    setTimeout(showAchievement,400);
-  }
-}
-function markVisited(key){
-  if(!affection.includes(key)){
-    affection.push(key);
-    updateHearts();
-  }
-}
-function showAchievement(){
-  const ao=document.getElementById('achievementOverlay');
-  ao.classList.add('show');
-  document.body.style.overflow='hidden';
-  spawnConfetti();
-}
-function closeAchievement(){
-  document.getElementById('achievementOverlay').classList.remove('show');
-  document.body.style.overflow='';
-}
-function spawnConfetti(){
-  const shapes=['♥','★','●','■'];
-  const colors=['#ff3b3b','#e85a9c','#26ddfc','#fede22','#ff9ec7'];
-  for(let i=0;i<60;i++){
-    const el=document.createElement('span');
-    el.className='confetti';
-    el.textContent=shapes[(Math.random()*shapes.length)|0];
-    el.style.left=(Math.random()*100)+'vw';
-    el.style.top='-30px';
-    el.style.color=colors[(Math.random()*colors.length)|0];
-    el.style.animationDuration=(0.8+Math.random()*0.8)+'s';
-    el.style.animationDelay=(Math.random()*0.3)+'s';
-    document.body.appendChild(el);
-    setTimeout(()=>el.remove(),1800);
-  }
-}
-document.getElementById('achievementClose').addEventListener('click',closeAchievement);
-document.getElementById('achievementOverlay').addEventListener('click',e=>{ if(e.target===document.getElementById('achievementOverlay')) closeAchievement(); });
-updateHearts();
-
-/* 悬停飘心 */
-document.querySelectorAll('.route-card').forEach(card=>{
-  card.addEventListener('mouseenter',()=>spawnHearts(card));
-});
-function spawnHearts(card){
-  for(let i=0;i<5;i++){
-    const h=document.createElement('span');
-    h.textContent='♥';
-    h.style.cssText=`position:absolute;left:${20+Math.random()*60}%;top:${30+Math.random()*30}%;
-      color:${card.style.getPropertyValue('--c')||'#ff9ec7'};font-size:${12+Math.random()*12}px;
-      pointer-events:none;opacity:.9;z-index:5;transition:transform 1s ease,opacity 1s ease;`;
-    card.appendChild(h);
-    requestAnimationFrame(()=>{ h.style.transform='translateY(-60px) scale(1.4)'; h.style.opacity='0'; });
-    setTimeout(()=>h.remove(),1000);
-  }
-}
-
-/* ===================== 像素花瓣 + 偶尔像素爱心 ===================== */
-const canvas=document.getElementById('petals'), ctx=canvas.getContext('2d');
-let W,H,parts=[];
-function resize(){ W=canvas.width=innerWidth; H=canvas.height=innerHeight; }
-resize(); addEventListener('resize',resize);
-const PCOL=['#ffc6e0','#ffb3d9','#ffe0ef','#ffffff','#ff9ecb'];
-function mk(){
-  const heart=Math.random()<0.16;
-  return {
-    x:Math.random()*W, y:heart?Math.random()*H:-20,
-    heart, s:heart?(3+Math.random()*2):(6+Math.random()*6),
-    color:heart?'#ff6ec7':PCOL[(Math.random()*PCOL.length)|0],
-    speed:heart?(0.3+Math.random()*0.7):(0.8+Math.random()*1.6),
-    sway:1+Math.random()*2, ph:Math.random()*6.28, op:0.7+Math.random()*0.3
-  };
-}
-const N=Math.min(110,Math.floor(W/10));
-for(let i=0;i<N;i++) parts.push(mk());
-function drawP(p){
-  ctx.save(); ctx.globalAlpha=p.op;
-  if(p.heart){
-    const s=p.s, map=[[0,1,0,1,0],[1,1,1,1,1],[1,1,1,1,1],[0,1,1,1,0],[0,0,1,0,0]];
-    ctx.fillStyle=p.color;
-    for(let r=0;r<5;r++)for(let c=0;c<5;c++) if(map[r][c]) ctx.fillRect((p.x+c*s)|0,(p.y+r*s)|0,s,s);
-  } else {
-    ctx.fillStyle=p.color; ctx.fillRect(p.x|0,p.y|0,p.s,p.s);
-  }
-  ctx.restore();
-}
-function loop(){
-  ctx.clearRect(0,0,W,H);
-  for(const p of parts){
-    if(p.heart){ p.y-=p.speed; } else { p.y+=p.speed; }
-    p.ph+=0.02; p.x+=Math.sin(p.ph)*p.sway*0.4;
-    if(p.heart && p.y<-20) Object.assign(p,mk(),{heart:true,y:H+10});
-    if(!p.heart && p.y>H+p.s) Object.assign(p,mk(),{y:-p.s});
-    drawP(p);
-  }
-  requestAnimationFrame(loop);
-}
-loop();
-
-/* ===================== 像素女孩状态机 ===================== */
+/* theme */
 (function(){
-  const girl=document.getElementById('pixelGirl');
-  const img=document.getElementById('girlImg');
-  if(!girl||!img) return;
-  let state='idle'; // idle | walk | smile
-  let dir=1;
-  let x=window.innerWidth*0.12;
-  let stateTimer=0;
-  let frameTimer=0;
-  let walkIdx=0;
-  let nextBlink=Date.now()+1500+Math.random()*2500;
-  const speed=0.7;
-  const walkFrames=['girl-walk1.png?v=2','girl-walk2.png?v=2','girl-walk3.png?v=2','girl-walk4.png?v=2'];
-  function setSrc(src){ if(img.getAttribute('src')!==src) img.src=src; }
-  function pickState(){
-    const now=Date.now();
-    state=Math.random()<0.55?'walk':'idle';
-    stateTimer=now+(state==='walk'?3000+Math.random()*4000:2000+Math.random()*2500);
-    if(state==='walk') dir=Math.random()<0.5?1:-1;
+  const root=document.documentElement, btn=document.getElementById('themeBtn');
+  const moon=document.getElementById('ico-moon'), sun=document.getElementById('ico-sun');
+  const saved=localStorage.getItem('theme');
+  const set=t=>{root.dataset.theme=t;moon.style.display=t==='dark'?'none':'';sun.style.display=t==='dark'?'':'none';};
+  set(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+  btn.addEventListener('click',()=>{const t=root.dataset.theme==='dark'?'light':'dark';set(t);localStorage.setItem('theme',t);});
+})();
+
+/* nav border on scroll */
+const nav=document.getElementById('nav');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>8),{passive:true});
+
+/* reveal on scroll */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* typed request trace */
+(function(){
+  const el=document.getElementById('trace');
+  const lines=[
+    '<span class="k">→</span> query: "报销超过 5000 需要谁审批？"',
+    '<span class="k">→</span> acl: dept=sales <span class="g">✓</span>  retrieve: bm25+vec  top_k=8',
+    '<span class="k">→</span> rerank: 3 chunks  <span class="g">cite [制度§4.2]</span>',
+    '<span class="g">✓</span> answer grounded · <span class="w">no-evidence → refuse</span>'
+  ];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){el.innerHTML=lines.join('<br>');return;}
+  let li=0;
+  function next(){
+    if(li>=lines.length){setTimeout(()=>{el.innerHTML='';li=0;next();},3200);return;}
+    const html=lines[li];
+    // type plain text, then swap in styled html
+    const plain=html.replace(/<[^>]+>/g,'');
+    const prev=el.innerHTML?el.innerHTML+'<br>':'';
+    let i=0;
+    const t=setInterval(()=>{
+      i+=2;
+      el.innerHTML=prev+plain.slice(0,i).replace(/</g,'&lt;')+'<span class="c"></span>';
+      if(i>=plain.length){clearInterval(t);el.innerHTML=prev+html+'<span class="c"></span>';li++;setTimeout(next,450);}
+    },28);
   }
-  function update(){
-    const now=Date.now();
-    const W=window.innerWidth;
-    if(state==='smile' && now>stateTimer) pickState();
-    else if(state!=='smile' && now>stateTimer) pickState();
-    girl.classList.toggle('walking', state==='walk');
-    if(state==='walk'){
-      x+=speed*dir;
-      if(x<-10){ x=-10; dir=1; }
-      if(x>W-img.offsetWidth){ x=W-img.offsetWidth; dir=-1; }
-      if(now-frameTimer>190){ walkIdx=(walkIdx+1)%4; frameTimer=now; }
-      setSrc(walkFrames[walkIdx]);
-    }else if(state==='idle'){
-      if(now>nextBlink){
-        setSrc('girl-blink.png?v=2');
-        if(now>nextBlink+180){ setSrc('girl-stand.png?v=2'); nextBlink=now+2000+Math.random()*3000; }
-      }else{
-        setSrc('girl-stand.png?v=2');
-      }
-    }else if(state==='smile'){
-      setSrc('girl-smile.png?v=2');
-    }
-    girl.style.left=x+'px';
-    girl.style.transform='scaleX('+(dir===1?1:-1)+')';
-    requestAnimationFrame(update);
-  }
-  girl.addEventListener('click',()=>{ state='smile'; stateTimer=Date.now()+1800; });
-  pickState();
-  update();
+  next();
 })();
 </script>
-
 </body>
 </html>
